@@ -8,8 +8,8 @@ import { Loader2, UploadCloud, X } from 'lucide-react';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { COW_AND_BUFFALO_BREEDS } from '@/lib/breeds';
 import { cn } from '@/lib/utils';
+import { predictBreed } from '@/ai/flows/predict-breed';
 
 export default function UploadForm() {
   const router = useRouter();
@@ -71,23 +71,26 @@ export default function UploadForm() {
     try {
       const reader = new FileReader();
       reader.readAsDataURL(file);
-      reader.onload = () => {
+      reader.onload = async () => {
         const dataUri = reader.result as string;
 
-        // Mock prediction
-        const randomBreed = COW_AND_BUFFALO_BREEDS[Math.floor(Math.random() * COW_AND_BUFFALO_BREEDS.length)];
-        const randomConfidence = Math.random() * (99 - 30) + 30; // Random confidence between 30% and 99%
-        
-        const prediction = {
-          breed: randomBreed,
-          confidence: randomConfidence,
-        };
+        try {
+          const prediction = await predictBreed({ photoDataUri: dataUri });
 
-        // Store in session storage for the results page
-        sessionStorage.setItem('uploadedImage', dataUri);
-        sessionStorage.setItem('prediction', JSON.stringify(prediction));
+          // Store in session storage for the results page
+          sessionStorage.setItem('uploadedImage', dataUri);
+          sessionStorage.setItem('prediction', JSON.stringify(prediction));
 
-        router.push('/results');
+          router.push('/results');
+        } catch (e) {
+          console.error('Prediction error:', e);
+          toast({
+            variant: 'destructive',
+            title: 'Prediction Failed',
+            description: 'Could not identify the breed. Please try another image.',
+          });
+          setIsLoading(false);
+        }
       };
       reader.onerror = (error) => {
         console.error('Error reading file:', error);
