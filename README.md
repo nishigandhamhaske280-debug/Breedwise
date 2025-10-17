@@ -1,5 +1,5 @@
-# Firebase Studio
+# BreedWise
 
-This is a NextJS starter in Firebase Studio.
+This is a Next.js application for 'BreedWise', a Cow and Buffalo Breed Recognizer. Users can upload an image of an animal, and the app will use AI to predict its breed.
 
-To get started, take a look at src/app/page.tsx.
+To get started, run `npm run dev` and open http://localhost:9002 in your browser.
